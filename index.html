@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aurora Sanctuary | Master Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020205; --card: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1); --text: #f0f0f0;
+            --p: #a29bfe; --s: #81ecec; --accent: #ff7675;
+            --panel-bg: rgba(0,0,0,0.2);
+        }
+
+        .day-mode {
+            --bg: #fcfaf2; --card: rgba(255, 255, 255, 0.9);
+            --border: rgba(0, 0, 0, 0.08); --text: #2d3436;
+            --p: #6c5ce7; --s: #00b894; --accent: #d63031;
+            --panel-bg: rgba(0,0,0,0.03);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; transition: all 0.4s ease; }
+        
+        body {
+            background: var(--bg); color: var(--text);
+            font-family: 'Inter', sans-serif;
+            height: 100vh; width: 100vw; overflow: hidden;
+            display: flex; flex-direction: column; padding: 20px;
+        }
+
+        /* 頂部欄 */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            height: 60px; margin-bottom: 20px; padding: 0 10px;
+        }
+
+        .logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-style: italic; font-weight: 600; }
+        .mode-btn { 
+            background: var(--card); border: 1px solid var(--border); color: var(--text);
+            padding: 8px 16px; border-radius: 12px; cursor: pointer; font-size: 0.8rem;
+        }
+
+        /* 主佈局 */
+        .main-layout {
+            display: grid; grid-template-columns: 300px 1fr 350px; gap: 20px;
+            flex: 1; min-height: 0; /* 重要：防止網格溢出 */
+        }
+
+        .column { display: flex; flex-direction: column; gap: 20px; min-height: 0; }
+        .card { 
+            background: var(--card); backdrop-filter: blur(20px);
+            border: 1px solid var(--border); border-radius: 24px; padding: 20px;
+            display: flex; flex-direction: column; min-height: 0;
+        }
+
+        .section-title { 
+            font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase; 
+            color: var(--p); margin-bottom: 15px; font-weight: 800; opacity: 0.8;
+        }
+
+        /* 左側：日曆與呼吸 */
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; font-size: 0.7rem; }
+        .cal-date { 
+            aspect-ratio: 1; display: flex; align-items: center; justify-content: center; 
+            border-radius: 50%; cursor: pointer; border: 1px solid transparent;
+        }
+        .cal-date:hover { border-color: var(--p); }
+        .cal-selected { background: var(--p); color: white; }
+        .cal-today { color: var(--s); font-weight: 900; text-decoration: underline; }
+
+        /* 中間：任務中心 */
+        .task-input-area { display: flex; gap: 8px; margin-bottom: 15px; }
+        .input-box { 
+            background: var(--panel-bg); border: 1px solid var(--border); border-radius: 12px;
+            padding: 12px; color: var(--text); outline: none; flex: 1;
+        }
+        .select-nature { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 12px; color: var(--text); padding: 0 10px; }
+        
+        .scroll-area { flex: 1; overflow-y: auto; padding-right: 8px; }
+        .task-item { 
+            background: var(--panel-bg); border-radius: 16px; padding: 15px; margin-bottom: 12px;
+            border: 1px solid transparent; position: relative;
+        }
+        .task-item:hover { border-color: var(--border); }
+        .nature-tag { font-size: 0.6rem; font-weight: 800; text-transform: uppercase; margin-bottom: 5px; display: block; color: var(--s); }
+        
+        .ai-advice { 
+            font-size: 0.8rem; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+            color: #a0a0a0; font-style: italic; display: none;
+        }
+
+        /* 右側：療癒與預約 */
+        .healing-display { 
+            flex: 1; background: var(--panel-bg); border-radius: 16px; 
+            padding: 15px; overflow-y: auto; font-size: 0.85rem; margin-bottom: 10px;
+        }
+        .msg { margin-bottom: 12px; line-height: 1.6; }
+        .bot { color: var(--p); border-left: 2px solid var(--p); padding-left: 10px; }
+        .user { color: var(--s); text-align: right; }
+
+        /* 按鈕樣式 */
+        .btn-circle { 
+            width: 32px; height: 32px; border-radius: 50%; border: none; 
+            background: var(--p); color: white; cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .btn-text { background: transparent; border: 1px solid var(--p); color: var(--p); padding: 4px 10px; border-radius: 8px; cursor: pointer; font-size: 0.7rem; }
+        .btn-text:hover { background: var(--p); color: white; }
+
+        /* 呼吸動畫 */
+        .breath-wrap { text-align: center; margin-top: auto; padding-top: 20px; }
+        .clock { font-size: 2.2rem; font-weight: 200; margin-top: 10px; }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: var(--p); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Aurora Sanctuary</div>
+        <div style="display:flex; gap:15px; align-items:center;">
+            <div id="date-display" style="font-size:0.8rem; opacity:0.7;"></div>
+            <button class="mode-btn" onclick="toggleMode()">切換日/夜模式</button>
+        </div>
+    </header>
+
+    <div class="main-layout">
+        <div class="column">
+            <div class="card">
+                <div class="section-title">Timeline</div>
+                <div id="calendar-grid" class="calendar-grid"></div>
+            </div>
+            <div class="card" style="flex:1; justify-content:center;">
+                <div class="section-title">Breathing & Zen</div>
+                <div class="breath-wrap">
+                    <div id="breath-text" style="font-size: 1.4rem; color: var(--s); font-family: 'Playfair Display', serif;">Inhale</div>
+                    <div id="clock" class="clock">00:00</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="column">
+            <div class="card" style="flex:1;">
+                <div class="section-title">Intentions Center</div>
+                <div class="task-input-area">
+                    <input type="text" id="task-input" class="input-box" placeholder="輸入新的目標...">
+                    <select id="task-nature" class="select-nature">
+                        <option value="Personal">🏠 個人</option>
+                        <option value="Work">💼 工作</option>
+                        <option value="School">🎓 學業</option>
+                    </select>
+                    <button class="btn-circle" onclick="addTask()">+</button>
+                </div>
+                <div id="task-list" class="scroll-area"></div>
+            </div>
+        </div>
+
+        <div class="column">
+            <div class="card" style="flex:1.5;">
+                <div class="section-title">Healing Portal (放鬆空間)</div>
+                <div id="healing-box" class="healing-display">
+                    <div class="msg bot">你好。我是你的心靈守護者。今天有什麼煩惱想寫在星空下嗎？</div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <input type="text" id="healing-input" class="input-box" placeholder="說出你的困擾...">
+                    <button class="btn-text" onclick="askHealing()">傾訴</button>
+                </div>
+            </div>
+            <div class="card" style="flex:1;">
+                <div class="section-title">Stellar Appointments</div>
+                <div id="apt-list" class="scroll-area">
+                    <p style="opacity:0.3; font-size:0.8rem;">目前沒有預約行程。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = 'sk-0cbaf07c1db04394aeac74e446f0c699';
+        let tasks = JSON.parse(localStorage.getItem('sanctuary_master_tasks')) || {};
+        let selectedDate = new Date().toISOString().split('T')[0];
+
+        // --- 初始化 ---
+        function init() {
+            renderCalendar();
+            renderTasks();
+            updateClock();
+            setInterval(updateClock, 1000);
+            document.getElementById('date-display').textContent = new Date().toDateString();
+        }
+
+        // --- 核心功能：日夜切換 ---
+        function toggleMode() {
+            document.body.classList.toggle('day-mode');
+        }
+
+        // --- 核心功能：日曆 ---
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            const now = new Date();
+            const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+            grid.innerHTML = '';
+            for(let i=1; i<=days; i++) {
+                const dateKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
+                const isSelected = dateKey === selectedDate ? 'cal-selected' : '';
+                const isToday = dateKey === new Date().toISOString().split('T')[0] ? 'cal-today' : '';
+                grid.innerHTML += `<div class="cal-date ${isSelected} ${isToday}" onclick="selectDate('${dateKey}')">${i}</div>`;
+            }
+        }
+        function selectDate(key) { selectedDate = key; renderCalendar(); renderTasks(); }
+
+        // --- 核心功能：任務管理 ---
+        function addTask() {
+            const input = document.getElementById('task-input');
+            const nature = document.getElementById('task-nature').value;
+            if(!input.value) return;
+            if(!tasks[selectedDate]) tasks[selectedDate] = [];
+            tasks[selectedDate].push({ text: input.value, nature, done: false, advice: null });
+            input.value = '';
+            saveAndRender();
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('task-list');
+            const dayTasks = tasks[selectedDate] || [];
+            container.innerHTML = dayTasks.map((t, i) => `
+                <div class="task-item">
+                    <span class="nature-tag">${t.nature}</span>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="${t.done ? 'text-decoration:line-through; opacity:0.5' : ''}">${t.text}</span>
+                        <div style="display:flex; gap:5px;">
+                            <button class="btn-text" onclick="getAIAdvice(${i})">✨ AI 建議</button>
+                            <button class="btn-text" style="border-color:var(--accent); color:var(--accent);" onclick="deleteTask(${i})">✕</button>
+                        </div>
+                    </div>
+                    <div id="advice-${i}" class="ai-advice" style="${t.advice ? 'display:block' : ''}">${t.advice || ''}</div>
+                </div>
+            `).join('');
+        }
+
+        async function getAIAdvice(i) {
+            const t = tasks[selectedDate][i];
+            const div = document.getElementById(`advice-${i}`);
+            div.style.display = 'block';
+            div.textContent = "星辰正在思考建議...";
+            
+            try {
+                const res = await fetch('https://api.deepseek.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${API_KEY}`},
+                    body: JSON.stringify({
+                        model: "deepseek-chat",
+                        messages: [{role: "system", content: `你是一位針對${t.nature}領域的專家。請針對這個任務給出一個積極、具體且簡短的執行建議（50字以內）。`}, {role: "user", content: t.text}]
+                    })
+                });
+                const data = await res.json();
+                tasks[selectedDate][i].advice = data.choices[0].message.content;
+                saveAndRender();
+            } catch(e) { div.textContent = "暫時無法連接星辰。"; }
+        }
+
+        function deleteTask(i) { tasks[selectedDate].splice(i, 1); saveAndRender(); }
+        function saveAndRender() { localStorage.setItem('sanctuary_master_tasks', JSON.stringify(tasks)); renderTasks(); }
+
+        // --- 核心功能：放鬆空間 (Healing AI) ---
+        async function askHealing() {
+            const input = document.getElementById('healing-input');
+            const box = document.getElementById('healing-box');
+            if(!input.value) return;
+            const val = input.value;
+            box.innerHTML += `<div class="msg user">${val}</div>`;
+            input.value = '';
+            box.scrollTop = box.scrollHeight;
+
+            try {
+                const res = await fetch('https://api.deepseek.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${API_KEY}`},
+                    body: JSON.stringify({
+                        model: "deepseek-chat",
+                        messages: [
+                            {role: "system", content: "你是一位充滿溫暖且樂觀的心理導師。請先同理用戶的困難，然後提供一個充滿希望的觀點來培養用戶的樂觀特質。"},
+                            {role: "user", content: val}
+                        ]
+                    })
+                });
+                const data = await res.json();
+                box.innerHTML += `<div class="msg bot">${data.choices[0].message.content}</div>`;
+                box.scrollTop = box.scrollHeight;
+            } catch(e) { box.innerHTML += `<div class="msg bot">我依然在黑暗中陪伴你。</div>`; }
+        }
+
+        // --- 時間與呼吸 ---
+        function updateClock() {
+            const n = new Date();
+            document.getElementById('clock').textContent = n.getHours().toString().padStart(2,'0') + ":" + n.getMinutes().toString().padStart(2,'0');
+        }
+        let b = 0; const bt = ["吸氣 (Inhale)", "屏息 (Hold)", "呼氣 (Exhale)", "放鬆 (Rest)"];
+        setInterval(() => { document.getElementById('breath-text').textContent = bt[b]; b = (b+1)%4; }, 4000);
+
+        init();
+    </script>
+</body>
+</html>
